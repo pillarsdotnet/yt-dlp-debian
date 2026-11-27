@@ -1,0 +1,14 @@
+# Upstream payload, fetched and verified by debian/orig-source.sh rather than
+# committed.
+/yt-dlp.1
+/completions/
+/zipapp/
+
+# debhelper build products
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/staged/
+/debian/yt-dlp/
+/debian/*.substvars
+/debian/*.debhelper.log

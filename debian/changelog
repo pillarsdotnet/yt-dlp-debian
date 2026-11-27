@@ -1,0 +1,9 @@
+yt-dlp (2026.11.23-1) unstable; urgency=medium
+
+  * Independent packaging of upstream's zipapp, with upstream's manual page
+    and shell completions from the source tarball.
+  * Verify through upstream's GPG-signed SHA2-256SUMS, against a signing-key
+    fingerprint pinned in the packaging rather than fetched at use.
+  * Depend on python3 alone, which is the reason for shipping the zipapp.
+
+ -- Robert August Vincent II <pillarsdotnet@gmail.com>  Thu, 26 Nov 2026 21:15:00 -0500

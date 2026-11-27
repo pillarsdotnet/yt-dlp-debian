@@ -1,0 +1,54 @@
+Source: yt-dlp
+Section: video
+Priority: optional
+Maintainer: Robert August Vincent II <pillarsdotnet@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+Standards-Version: 4.7.0
+Homepage: https://github.com/yt-dlp/yt-dlp
+Rules-Requires-Root: no
+Vcs-Git: ssh://forgejo@forgejo.bobbalisa.org:65432/pillarsdotnet/yt-dlp-debian.git
+Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/yt-dlp-debian
+
+Package: yt-dlp
+Architecture: all
+Multi-Arch: foreign
+# python3 AND NOTHING ELSE, which is the point of shipping the zipapp rather
+# than a conventional Python package. The zipapp carries yt-dlp's own code and
+# the vendored ECMAScript solver; everything else it uses is either the
+# standard library or optional at runtime. The archive's yt-dlp instead depends
+# on python3-certifi, python3-mutagen, python3-pycryptodome, python3-requests,
+# python3-urllib3 and python3-websockets, and is therefore pinned to whatever
+# versions of those the release carries - which is part of why it lags.
+Depends:
+ python3 (>= 3.9),
+ ${misc:Depends},
+# The optional runtime dependencies, as Recommends and Suggests rather than
+# hard requirements: yt-dlp works without them and tells you when it wants one.
+Recommends:
+ ffmpeg,
+Suggests:
+ python3-brotli,
+ python3-certifi,
+ python3-mutagen,
+ python3-pycryptodomex,
+ python3-secretstorage,
+ python3-websockets,
+Description: download videos from YouTube and many other sites
+ yt-dlp downloads audio and video from several thousand sites, selecting among
+ the available formats, merging separate audio and video streams, embedding
+ metadata, subtitles and thumbnails, and resuming interrupted transfers. It is
+ the actively maintained fork of youtube-dl.
+ .
+ CURRENCY IS A FUNCTIONAL REQUIREMENT for this program in a way that it is not
+ for most. Sites change their delivery and their obfuscation, and the code that
+ reads them has to change with them - so a yt-dlp that is a few months old is
+ not merely missing features, it often cannot download from the sites that
+ changed. That is the reason this package exists rather than using the one in
+ the archive.
+ .
+ This package ships upstream's own zipapp, which bundles yt-dlp and the
+ ECMAScript solver it uses for YouTube's signature challenges, together with
+ upstream's manual page and shell completions. The zipapp is verified at build
+ time against checksums carried in a GPG signature from upstream's release key,
+ whose fingerprint is pinned in the packaging.

@@ -1,0 +1,48 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: yt-dlp
+Upstream-Contact: https://github.com/yt-dlp/yt-dlp/issues
+Source: https://github.com/yt-dlp/yt-dlp
+Comment:
+ This package ships upstream's own zipapp rather than building from the source
+ tree, so the licence below is the one upstream distributes with that source.
+ .
+ The zipapp additionally bundles yt-dlp-ejs, the ECMAScript solver vendored by
+ upstream into the published artifact. It is a separate upstream project
+ (https://github.com/yt-dlp/ejs) and is not present in the source tarball, so
+ its terms are not reproduced from a file in this source package; upstream
+ distributes it under the same Unlicense terms.
+
+Files: *
+Copyright: 2021-2026 yt-dlp contributors
+ 2006-2021 youtube-dl contributors
+License: Unlicense
+
+Files: debian/*
+Copyright: 2026 Robert August Vincent II <pillarsdotnet@gmail.com>
+License: Unlicense
+
+License: Unlicense
+ This is free and unencumbered software released into the public domain.
+ .
+ Anyone is free to copy, modify, publish, use, compile, sell, or
+ distribute this software, either in source code form or as a compiled
+ binary, for any purpose, commercial or non-commercial, and by any
+ means.
+ .
+ In jurisdictions that recognize copyright laws, the author or authors
+ of this software dedicate any and all copyright interest in the
+ software to the public domain. We make this dedication for the benefit
+ of the public at large and to the detriment of our heirs and
+ successors. We intend this dedication to be an overt act of
+ relinquishment in perpetuity of all present and future rights to this
+ software under copyright law.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+ OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+ OTHER DEALINGS IN THE SOFTWARE.
+ .
+ For more information, please refer to <http://unlicense.org/>

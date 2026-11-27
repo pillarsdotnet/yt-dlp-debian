@@ -1,0 +1,17 @@
+version=4
+# NOTIFICATION ONLY. uscan can see new releases, but the verification this
+# package relies on is a GPG signature over a sums file covering several
+# assets, which is not a shape uscan's pgpmode handles - and the fingerprint
+# pin that makes it meaningful lives in debian/orig-source.sh. Use
+# "uscan --report", then that script.
+#
+# yt-dlp releases roughly monthly, and more often when a large site changes.
+# Because currency is a functional requirement here rather than a preference,
+# this is the package in this estate most worth checking often.
+opts="filenamemangle=s%.*/([\d.]+)/yt-dlp\.tar\.gz%yt-dlp-$1.tar.gz%" \
+  https://github.com/yt-dlp/yt-dlp/releases \
+  (?:.*?/)?([\d.]+)/yt-dlp\.tar\.gz debian uupdate
+
+opts="component=zipapp,filenamemangle=s%.*/([\d.]+)/yt-dlp$%yt-dlp-zipapp-$1.tar.gz%" \
+  https://github.com/yt-dlp/yt-dlp/releases \
+  (?:.*?/)?([\d.]+)/yt-dlp debian uupdate

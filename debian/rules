@@ -1,0 +1,85 @@
+#!/usr/bin/make -f
+#
+# Packages upstream's own zipapp, with upstream's manual page and completions
+# from the source tarball beside it.
+#
+# WHY THE ZIPAPP AND NOT A BUILD FROM SOURCE, which was tried first and does
+# work: "make yt-dlp" in the source tarball builds a zipapp offline with
+# nothing but zip and python3, and it runs. But it is NOT what upstream ships.
+# Compared entry by entry, upstream's published zipapp carries six files that a
+# source build does not:
+#
+#   yt_dlp_ejs/__init__.py          yt_dlp_ejs/yt/solver/__init__.py
+#   yt_dlp_ejs/_version.py          yt_dlp_ejs/yt/solver/core.min.js
+#   yt_dlp_ejs/yt/__init__.py       yt_dlp_ejs/yt/solver/lib.min.js
+#
+# That is the ECMAScript solver yt-dlp uses for YouTube's signature
+# challenges, vendored from a separate upstream project that the source tarball
+# does not contain. A source build therefore silently ships a yt-dlp that needs
+# an external JavaScript runtime for the thing people most use it for.
+# Assembling it here would mean tracking a second upstream and reproducing a
+# step upstream already performs - so this packages upstream's artifact and
+# verifies it properly instead.
+#
+# WHY NOT A CONVENTIONAL PYTHON PACKAGE, as the archive builds: that pins
+# yt-dlp to the versions of python3-requests, python3-websockets,
+# python3-pycryptodome and the rest that the release happens to carry, which is
+# part of why the archive's copy lags. For a program whose correctness depends
+# on being current, the zipapp's single python3 dependency is the point.
+#
+# VERIFICATION HAPPENS IN debian/orig-source.sh, not here, and it is a GPG
+# chain rather than a bare checksum - see the long note there. This file
+# re-checks the extracted files against the sums that script recorded, since
+# dpkg-source unpacks the orig before rules runs.
+
+include /usr/share/dpkg/pkg-info.mk
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	# The sums recorded by orig-source.sh cover the artifacts as published:
+	# the zipapp arrives under zipapp/ because a bare file cannot be a
+	# component tarball, so it is checked under its published name.
+	mkdir -p debian/staged
+	cp zipapp/yt-dlp debian/staged/yt-dlp
+	# Written to a file rather than passed by process substitution: make
+	# runs recipes under /bin/sh, which on this estate is dash, and "<(...)"
+	# is a bashism that fails there with 'Syntax error: "(" unexpected'.
+	grep -E ' yt-dlp$$' debian/upstream/checksums \
+	    > debian/staged/wanted.sha256
+	cd debian/staged && sha256sum --check --strict wanted.sha256
+	chmod 0755 debian/staged/yt-dlp
+
+override_dh_auto_install:
+	install -D -m 0755 debian/staged/yt-dlp debian/yt-dlp/usr/bin/yt-dlp
+	# Upstream's own manual page and completions, from the source tarball.
+	install -D -m 0644 yt-dlp.1 debian/yt-dlp/usr/share/man/man1/yt-dlp.1
+	install -D -m 0644 completions/bash/yt-dlp \
+	    debian/yt-dlp/usr/share/bash-completion/completions/yt-dlp
+	install -D -m 0644 completions/zsh/_yt-dlp \
+	    debian/yt-dlp/usr/share/zsh/vendor-completions/_yt-dlp
+	install -D -m 0644 completions/fish/yt-dlp.fish \
+	    debian/yt-dlp/usr/share/fish/vendor_completions.d/yt-dlp.fish
+
+override_dh_auto_test:
+	# A checksum says the bytes are right; this says they run.
+	./debian/staged/yt-dlp --version
+	# And that the solver really is in there, since that is the whole reason
+	# for shipping upstream's artifact rather than a source build. Checked
+	# by reading the zipapp's index, not by running a download - a package
+	# build must not reach the network.
+	python3 -c "import zipfile, sys; \
+	    names = zipfile.ZipFile('debian/staged/yt-dlp').namelist(); \
+	    sys.exit(0 if any(n.startswith('yt_dlp_ejs/') for n in names) else 1)" \
+	    || { echo "the vendored ECMAScript solver is missing" >&2; exit 1; }
+	# And that it can list its extractors, which loads the whole extractor
+	# set rather than only the argument parser.
+	test "$$(./debian/staged/yt-dlp --list-extractors | wc -l)" -gt 1000 \
+	    || { echo "yt-dlp reported implausibly few extractors" >&2; exit 1; }
+
+override_dh_auto_clean:
+	dh_auto_clean
+	$(RM) -r debian/staged

@@ -1,0 +1,13 @@
+# Not going to Debian, so there is no ITP bug for a first upload to close.
+yt-dlp: initial-upload-closes-no-bugs
+
+# One cosmetic typesetting warning in upstream's own manual page:
+#
+#   cannot adjust line; underset by 1n
+#
+# A single line groff cannot justify to the measure. Unlike the yq package in
+# this estate - where the page had 2,279 broken font requests and a NAME
+# section whatis could not parse, both of which changed how the page WORKED -
+# this one changes the spacing of one line, and correcting it would mean
+# editing upstream's prose rather than fixing a mechanical error in it.
+yt-dlp: groff-message *cannot adjust line*
