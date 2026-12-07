@@ -80,6 +80,18 @@ override_dh_auto_test:
 	test "$$(./debian/staged/yt-dlp --list-extractors | wc -l)" -gt 1000 \
 	    || { echo "yt-dlp reported implausibly few extractors" >&2; exit 1; }
 
+# NOT dh_auto_clean, deliberately, and this is the whole reason an ordinary
+# "dpkg-buildpackage -b" of this package used to fail.
+#
+# The orig tarball is upstream SOURCE, so dh finds upstream's Makefile and
+# delegates to its "clean" target - which DELETES yt-dlp.1 and completions/,
+# the two things override_dh_auto_install installs from it. dpkg-buildpackage
+# runs clean BEFORE build, so by the time the install step ran, the manual page
+# was gone: "install: cannot stat 'yt-dlp.1': No such file or directory".
+# It only ever worked when the tree had been built in once already, or with
+# -nc.
+#
+# Nothing in the upstream tree is compiled here - the zipapp arrives prebuilt -
+# so there is nothing for an upstream clean to do in the first place.
 override_dh_auto_clean:
-	dh_auto_clean
 	$(RM) -r debian/staged
