@@ -12,7 +12,7 @@ Build-Depends:
 Standards-Version: 4.7.4
 Homepage: https://github.com/yt-dlp/yt-dlp
 Rules-Requires-Root: no
-Vcs-Git: ssh://forgejo@forgejo.bobbalisa.org:65432/pillarsdotnet/yt-dlp-debian.git
+Vcs-Git: https://forgejo.bobbalisa.org/pillarsdotnet/yt-dlp-debian.git
 Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/yt-dlp-debian
 
 Package: yt-dlp
